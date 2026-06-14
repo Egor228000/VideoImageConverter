@@ -56,7 +56,6 @@ fun App(appViewModel: AppViewModel, dialogSettings: FileKitDialogSettings) {
     val selectedFormatVideo = remember { mutableStateOf("mp4") }
     var selectedFolder by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
-    val stateVertical = rememberScrollState(0)
 
     val savedFolder by appViewModel.selectedFolder.collectAsState()
     LaunchedEffect(savedFolder) {
@@ -114,14 +113,14 @@ fun App(appViewModel: AppViewModel, dialogSettings: FileKitDialogSettings) {
         }
 
         Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(0.28f),
+            modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(MaterialTheme.colorScheme.primaryContainer),
             border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f))
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier
+                    .padding(16.dp)
+                    .fillMaxWidth()
             ) {
                 RowIconText(
                     resourceText = Res.string.conversion_settings,
@@ -130,12 +129,13 @@ fun App(appViewModel: AppViewModel, dialogSettings: FileKitDialogSettings) {
                     colorIcon = MaterialTheme.colorScheme.secondaryContainer,
                     resourceIcon = Res.drawable.settings,
                 )
-                Row(
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .fillMaxWidth()
-                ) {
 
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
                     Box(modifier = Modifier.weight(1f)) {
                         FormatsList(
                             expanded = openListImage,
@@ -143,10 +143,8 @@ fun App(appViewModel: AppViewModel, dialogSettings: FileKitDialogSettings) {
                             selectedFormat = selectedFormatImage,
                             resourceText = Res.string.image_format,
                             resourceIcon = Res.drawable.photo_alt,
-
-                            )
+                        )
                     }
-                    Spacer(modifier = Modifier.width(16.dp))
                     Box(modifier = Modifier.weight(1f)) {
                         FormatsList(
                             expanded = openListVideo,
@@ -157,147 +155,110 @@ fun App(appViewModel: AppViewModel, dialogSettings: FileKitDialogSettings) {
                         )
                     }
                 }
-            }
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .weight(0.5f)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .fillMaxWidth()
-                ) {
 
-                    RowIconText(
-                        resourceText = Res.string.folder_to_save,
-                        colorText = MaterialTheme.colorScheme.onPrimary,
-                        fontSize = 14.sp,
-                        colorIcon = MaterialTheme.colorScheme.onPrimary,
-                        resourceIcon = Res.drawable.folder_open,
-                        iconSize = 18.dp
-                    )
-                    Spacer(Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
+                RowIconText(
+                    resourceText = Res.string.folder_to_save,
+                    colorText = MaterialTheme.colorScheme.onPrimary,
+                    fontSize = 14.sp,
+                    colorIcon = MaterialTheme.colorScheme.onPrimary,
+                    resourceIcon = Res.drawable.folder_open,
+                    iconSize = 18.dp
+                )
 
-                    OutlinedTextField(
-                        value = selectedFolder,
-                        onValueChange = {
-                        },
+                Spacer(Modifier.height(8.dp))
 
-                        trailingIcon = {
-                            IconButton(
-                                onClick = {
-                                    scope.launch {
-                                        val folder = appViewModel.openFolderPicker(dialogSettings)
-                                        if (folder != null) {
-                                            selectedFolder = folder.absolutePath
-                                            appViewModel.saveFolder(
-                                                id = "1",
-                                                name = selectedFolder
-                                            )
-                                        }
+                OutlinedTextField(
+                    value = selectedFolder,
+                    onValueChange = {},
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
+                                scope.launch {
+                                    val folder = appViewModel.openFolderPicker(dialogSettings)
+                                    if (folder != null) {
+                                        selectedFolder = folder.absolutePath
+                                        appViewModel.saveFolder(id = "1", name = selectedFolder)
                                     }
-
-
-                                },
-                                modifier = Modifier
-                                    .pointerHoverIcon(
-                                        PointerIcon(
-                                            Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
-                                        )
-                                    )
-                            ) {
-                                Icon(
-                                    painterResource(Res.drawable.folder_open),
-                                    null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(24.dp)
-
-                                )
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f),
-                            unfocusedBorderColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f),
-                            focusedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            focusedTextColor = MaterialTheme.colorScheme.primary,
-                            unfocusedTextColor = MaterialTheme.colorScheme.primary
-
-                        ),
-                        shape = RoundedCornerShape(10.dp)
-                    )
-                }
-
-            }
-            Row(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.weight(0.3f)
-                ) {
-                    CustomButton(
-                        "Очистить",
-                        colorButton = MaterialTheme.colorScheme.tertiary,
-                        colorTextButton = MaterialTheme.colorScheme.onSecondaryContainer,
-                        icon = Res.drawable.`trash (1)`,
-                        onClick = {
-                            appViewModel.clearList()
+                                }
+                            },
+                            modifier = Modifier.pointerHoverIcon(
+                                PointerIcon(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR))
+                            )
+                        ) {
+                            Icon(
+                                painterResource(Res.drawable.folder_open),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(24.dp)
+                            )
                         }
-                    )
-                }
-                Spacer(modifier = Modifier.width(16.dp))
-                Column(
-                    modifier = Modifier.weight(0.7f)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f),
+                        unfocusedBorderColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f),
+                        focusedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        focusedTextColor = MaterialTheme.colorScheme.primary,
+                        unfocusedTextColor = MaterialTheme.colorScheme.primary
+                    ),
+                    shape = RoundedCornerShape(10.dp)
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    CustomButton(
-                        "Конвертировать",
-                        colorButton = MaterialTheme.colorScheme.secondaryContainer,
-                        colorTextButton = MaterialTheme.colorScheme.primaryContainer,
-                        icon = Res.drawable.bolt,
-                        onClick = {
-                            scope.launch(Dispatchers.IO) {
-                                if (selectedFolder.isBlank()) return@launch
-                                println("→ Saving into directory: $selectedFolder")
+                    Box(modifier = Modifier.weight(0.3f)) {
+                        CustomButton(
+                            "Очистить",
+                            colorButton = MaterialTheme.colorScheme.tertiary,
+                            colorTextButton = MaterialTheme.colorScheme.onSecondaryContainer,
+                            icon = Res.drawable.`trash (1)`,
+                            onClick = { appViewModel.clearList() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                        )
+                    }
 
-                                val outDir = File(selectedFolder).apply {
-                                    if (!exists()) mkdirs()
-                                }
+                    Box(modifier = Modifier.weight(0.7f)) {
+                        CustomButton(
+                            "Конвертировать",
+                            colorButton = MaterialTheme.colorScheme.secondaryContainer,
+                            colorTextButton = MaterialTheme.colorScheme.primaryContainer,
+                            icon = Res.drawable.bolt,
+                            onClick = {
+                                scope.launch(Dispatchers.IO) {
+                                    if (selectedFolder.isBlank()) return@launch
 
-                                // Конвертация изображений
-                                if (listImage.isNotEmpty()) {
-                                    val imgOutputs = listImage.map { inputFile ->
-                                        // Добавляем суффикс videoImageConverter в конец имени файла
-                                        val newName = "${inputFile.nameWithoutExtension}_videoImageConverter.${selectedFormatImage.value}"
-                                        File(outDir, newName)
+                                    val outDir = File(selectedFolder).apply {
+                                        if (!exists()) mkdirs()
                                     }
-                                    imgOutputs.forEach { println("  → Will write image: ${it.absolutePath}") }
-                                    appViewModel.convertImagesBatch(listImage, imgOutputs)
-                                }
 
-                                // Конвертация видео
-                                if (listVideo.isNotEmpty()) {
-                                    val vidOutputs = listVideo.map { inputFile ->
-                                        // Добавляем суффикс videoImageConverter в конец имени файла
-                                        val newName = "${inputFile.nameWithoutExtension}_videoImageConverter.${selectedFormatVideo.value}"
-                                        File(outDir, newName)
+                                    if (listImage.isNotEmpty()) {
+                                        val imgOutputs = listImage.map { inputFile ->
+                                            File(outDir, "${inputFile.nameWithoutExtension}_videoImageConverter.${selectedFormatImage.value}")
+                                        }
+                                        appViewModel.convertImagesBatch(listImage, imgOutputs)
                                     }
-                                    vidOutputs.forEach { println("  → Will write video: ${it.absolutePath}") }
-                                    appViewModel.convertVideosBatch(listVideo, vidOutputs)
+
+                                    if (listVideo.isNotEmpty()) {
+                                        val vidOutputs = listVideo.map { inputFile ->
+                                            File(outDir, "${inputFile.nameWithoutExtension}_videoImageConverter.${selectedFormatVideo.value}")
+                                        }
+                                        appViewModel.convertVideosBatch(listVideo, vidOutputs)
+                                    }
                                 }
-
-                                println("Selected folder: $selectedFolder")
-                                println("Saving into: ${File(selectedFolder).absolutePath}")
-                                }
-
-                        },
-
-                    )
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                        )
+                    }
                 }
             }
         }
@@ -305,7 +266,7 @@ fun App(appViewModel: AppViewModel, dialogSettings: FileKitDialogSettings) {
         Card(
             modifier = Modifier
                 .fillMaxWidth(1f)
-                .weight(0.15f),
+                .weight(0.10f),
             colors = CardDefaults.cardColors(MaterialTheme.colorScheme.primaryContainer),
             border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f)),
 
@@ -316,42 +277,41 @@ fun App(appViewModel: AppViewModel, dialogSettings: FileKitDialogSettings) {
                 modifier = Modifier
                     .padding(16.dp)
             ) {
-                Text(
-                    text = stringResource(resource = Res.string.process),
-                    fontSize = 18.sp,
-                    color = MaterialTheme.colorScheme.primary
+                RowIconText(
+                    resourceText = Res.string.process,
+                    colorText = MaterialTheme.colorScheme.onPrimary,
+                    fontSize = 14.sp,
+                    colorIcon = MaterialTheme.colorScheme.onPrimary,
+                    resourceIcon = Res.drawable.hourglasshigh,
+                    iconSize = 18.dp
                 )
 
+
+
+
+
+                    Slider(
+                        value = translationProgress,
+                        onValueChange = {},
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = SliderDefaults.colors(
+                            disabledThumbColor = Color.Transparent,
+                            disabledActiveTrackColor = Color.DarkGray,
+                            disabledInactiveTrackColor = Color(190, 190, 190)
+                        ),
+                        enabled = false
+                    )
 
                 isStatus.forEach { status ->
                     Text(
                         status,
                         fontSize = 16.sp,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f),
                         modifier = Modifier
                             .padding(top = 16.dp)
                     )
                 }
             }
-
-            Box(
-                modifier = Modifier
-                    .height(100.dp)
-                    .fillMaxWidth(1f)
-            ) {
-                Slider(
-                    value = translationProgress,
-                    onValueChange = {},
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = SliderDefaults.colors(
-                        disabledThumbColor = Color.Transparent,
-                        disabledActiveTrackColor = Color.DarkGray,
-                        disabledInactiveTrackColor = Color(190, 190, 190)
-                    ),
-                    enabled = false
-                )
-            }
-
 
         }
     }
@@ -363,12 +323,13 @@ fun CustomButton(
     colorButton: Color,
     colorTextButton: Color,
     icon: DrawableResource,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
 
     Button(
         onClick = { onClick() },
-        modifier = Modifier.fillMaxHeight(0.3f).fillMaxWidth(),
+        modifier = modifier,
         colors = ButtonDefaults.buttonColors(colorButton),
         shape = RoundedCornerShape(10.dp),
         border = BorderStroke(0.5.dp, colorTextButton)
@@ -468,7 +429,7 @@ fun FormatsList(
                 listFormats.forEach { option ->
                     DropdownMenuItem(
                         text = {
-                            Text(option, color = MaterialTheme.colorScheme.tertiary)
+                            Text(option, color = MaterialTheme.colorScheme.onPrimary)
                         },
                         onClick = {
                             selectedFormat.value = option
