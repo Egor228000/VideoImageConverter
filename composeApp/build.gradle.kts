@@ -65,6 +65,7 @@ compose.desktop {
             targetFormats(TargetFormat.Exe, TargetFormat.Deb, TargetFormat.Dmg, TargetFormat.Msi)
             packageName = "VideoImageConverter"
             packageVersion = version
+            modules("java.sql")
             windows {
                 packageVersion = version
                 exePackageVersion = version
