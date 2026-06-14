@@ -85,31 +85,34 @@ fun App(appViewModel: AppViewModel, dialogSettings: FileKitDialogSettings) {
             colors = CardDefaults.cardColors(Color.Transparent),
 
         ) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                FileDropZone(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    fileType = FileType.Image,
-                    onFileDropped = { files -> appViewModel.addImage(files) },
-                    selectedFiles = listImage,
-                    textType = Res.string.image_text,
-                    textDescription = Res.string.image_type,
-                    iconType = Res.drawable.photo_alt,
-                    iconColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f),
-                )
-                FileDropZone(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    fileType = FileType.Video,
-                    onFileDropped = { files -> appViewModel.addVideo(files) },
-                    selectedFiles = listVideo,
-                    textType = Res.string.video_text,
-                    textDescription = Res.string.video_type,
-                    iconType = Res.drawable.movie,
-                    iconColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
-                )
-            }
+
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        FileDropZone(
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            fileType = FileType.Image,
+                            onFileDropped = { files -> appViewModel.addImage(files) },
+                            selectedFiles = listImage,
+                            textType = Res.string.image_text,
+                            textDescription = Res.string.image_type,
+                            iconType = Res.drawable.photo_alt,
+                            iconColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f),
+                        )
+                        FileDropZone(
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            fileType = FileType.Video,
+                            onFileDropped = { files -> appViewModel.addVideo(files) },
+                            selectedFiles = listVideo,
+                            textType = Res.string.video_text,
+                            textDescription = Res.string.video_type,
+                            iconType = Res.drawable.movie,
+                            iconColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+                        )
+                    }
+
+
         }
 
         Card(
