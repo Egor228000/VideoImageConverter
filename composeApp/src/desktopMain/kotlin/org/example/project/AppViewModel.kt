@@ -267,7 +267,6 @@ class AppViewModel() : ViewModel() {
                     "avi" -> {
                         recorder.videoCodec = avcodec.AV_CODEC_ID_MPEG4
 
-                        // Вместо MP3 часто лучше работает PCM
                         recorder.audioCodec = avcodec.AV_CODEC_ID_PCM_S16LE
 
                         recorder.pixelFormat = avutil.AV_PIX_FMT_YUV420P
