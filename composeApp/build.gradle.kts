@@ -53,6 +53,8 @@ tasks.named("hotRunDesktop", JavaExec::class) {
     jvmArgs("-Dskiko.renderApi=SOFTWARE")
 }
 
+val version = "2.0.0"
+
 compose.desktop {
     application {
         mainClass = "org.example.project.MainKt"
@@ -62,16 +64,16 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Exe, TargetFormat.Deb, TargetFormat.Dmg, TargetFormat.Msi)
             packageName = "VideoImageConverter"
-            packageVersion = "1.5.0"
+            packageVersion = version
             windows {
-                packageVersion = "1.5.0"
-                exePackageVersion = "1.5.0"
-                msiPackageVersion = "1.5.0"
+                packageVersion = version
+                exePackageVersion = version
+                msiPackageVersion = version
                 iconFile.set(project.file("src/desktopMain/composeResources/drawable/icon.ico"))
             }
             linux {
-                packageVersion = "1.5.0"
-                debPackageVersion = "1.5.0"
+                packageVersion = version
+                debPackageVersion = version
                 iconFile.set(project.file("src/desktopMain/composeResources/drawable/icons.png"))
 
             }
