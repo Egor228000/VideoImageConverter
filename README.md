@@ -8,12 +8,12 @@
 
 
 ## 🎨 Демонстрация
-<img src="VideoScreen.gif" width="400" alt="Превью 2" />
+<img src="videoImageConverter.gif" width="400" alt="Превью 2" />
 
 ## 🎨 Скриншот
 <img src="Screen.png" width="400" alt="Превью 2" />
-## 📋 Описание
 
+## 📋 Описание
 VideoImageConverter — это кроссплатформенное десктопное приложение для конвертации изображений и видеофайлов между различными форматами. Построено на Kotlin Multiplatform и Compose Desktop с современным, интуитивно понятным интерфейсом.
 
 ## ✨ Основные возможности
