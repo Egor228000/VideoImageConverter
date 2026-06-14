@@ -11,8 +11,7 @@
 <img src="VideoScreen.gif" width="400" alt="Превью 2" />
 
 ## 🎨 Скриншот
-<img src="{050B1F5B-0F40-4338-A83A-0576A5C2426B}.png" width="400" alt="Превью 2" />
-
+<img src="Screen.png" width="400" alt="Превью 2" />
 ## 📋 Описание
 
 VideoImageConverter — это кроссплатформенное десктопное приложение для конвертации изображений и видеофайлов между различными форматами. Построено на Kotlin Multiplatform и Compose Desktop с современным, интуитивно понятным интерфейсом.
