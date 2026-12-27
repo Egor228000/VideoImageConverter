@@ -7,89 +7,130 @@ plugins {
     alias(libs.plugins.composeHotReload)
 }
 
+val ffmpegClassifier: String = run {
+    val os = System.getProperty("os.name").lowercase()
+    val arch = System.getProperty("os.arch").lowercase()
+    val arm64 = arch.contains("aarch64") || arch.contains("arm64")
+    when {
+        os.contains("win") -> "windows-x86_64"
+        os.contains("mac") -> if (arm64) "macosx-arm64" else "macosx-x86_64"
+        else -> if (arm64) "linux-arm64" else "linux-x86_64"
+    }
+}
+
 kotlin {
     jvm("desktop")
 
     sourceSets {
-        val desktopMain by getting
-
         commonMain.dependencies {
+            implementation(libs.compose.runtime)
+            implementation(libs.compose.foundation)
+            implementation(libs.compose.ui)
+            implementation(libs.compose.components.resources)
+            implementation(libs.compose.components.uiToolingPreview)
+            implementation(libs.material3.desktop)
+            implementation(libs.compose.desktop)
+            implementation(libs.androidx.lifecycle.viewmodel)
+            implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation(libs.kotlinx.coroutinesSwing)
+
+            implementation(libs.platformtools.core)
+            implementation(libs.platformtools.darkmodedetector)
+
+            implementation(libs.exposed.core)
+            implementation(libs.exposed.dao)
+            implementation(libs.exposed.jdbc)
+            implementation(libs.sqlite.jdbc)
+
+            implementation(libs.webp.imageio)
+
+            implementation(libs.filekit.dialogs.compose)
+
+            implementation(libs.javacv)
+            implementation(libs.ffmpeg)
+            // Only the native FFmpeg binaries for the build host are needed.
+            // The *-platform artifacts pull in every OS/architecture (~150 MB extra).
+            implementation("org.bytedeco:ffmpeg:${libs.versions.ffmpeg.get()}:$ffmpegClassifier")
+        }
+        val desktopMain = getByName("desktopMain") {
             dependencies {
-
-                implementation("org.jetbrains.exposed:exposed-core:1.3.0")
-                implementation("org.jetbrains.exposed:exposed-dao:1.3.0")
-                implementation("org.jetbrains.exposed:exposed-jdbc:1.3.0")
-                implementation("org.xerial:sqlite-jdbc:3.53.2.0")
-
-                implementation(libs.platformtools.core)
-                implementation(libs.platformtools.darkmodedetector)
-
-                implementation("org.sejda.imageio:webp-imageio:0.1.6")
-
-                implementation("io.github.vinceglb:filekit-dialogs-compose:0.14.1")
-                implementation("com.github.skydoves:landscapist-coil3:2.9.5")
-
-                implementation("org.bytedeco:javacv:1.5.12")
-                implementation("org.bytedeco:ffmpeg:7.1.1-1.5.12")
-                implementation("org.bytedeco:ffmpeg-platform:7.1.1-1.5.12")
-
-                implementation("org.jetbrains.compose.material3:material3-desktop:1.9.0")
-                implementation(compose.runtime)
-                implementation(compose.foundation)
-                implementation(compose.ui)
-                implementation(compose.components.resources)
-                implementation(compose.components.uiToolingPreview)
-                implementation(libs.androidx.lifecycle.viewmodel)
-                implementation(libs.androidx.lifecycle.runtimeCompose)
-            }
-            desktopMain.dependencies {
-                implementation(compose.desktop.currentOs)
-                implementation(libs.kotlinx.coroutinesSwing)
+                // Resource files and desktop-specific sources live in this source set.
             }
         }
     }
 }
-tasks.named("hotRunDesktop", JavaExec::class) {
+
+tasks.named<JavaExec>("hotRunDesktop") {
+    // Hot reload sometimes fails with hardware rendering in virtual machines.
     jvmArgs("-Dskiko.renderApi=SOFTWARE")
 }
 
-val version = "2.0.0"
+val appVersion = "1.5.1"
 
 compose.desktop {
     application {
         mainClass = "org.example.project.MainKt"
-        args += listOf("-customArgument")
 
-        jvmArgs("-Dcompose.jbr=true")
         nativeDistributions {
             targetFormats(TargetFormat.Exe, TargetFormat.Deb, TargetFormat.Dmg, TargetFormat.Msi)
             packageName = "VideoImageConverter"
-            packageVersion = version
+            packageVersion = appVersion
             modules("java.sql")
+
             windows {
-                packageVersion = version
-                exePackageVersion = version
-                msiPackageVersion = version
+                packageVersion = appVersion
+                exePackageVersion = appVersion
+                msiPackageVersion = appVersion
                 iconFile.set(project.file("src/desktopMain/composeResources/drawable/icon.ico"))
             }
             linux {
-                packageVersion = version
-                debPackageVersion = version
+                packageVersion = appVersion
+                debPackageVersion = appVersion
                 iconFile.set(project.file("src/desktopMain/composeResources/drawable/icons.png"))
-
+                shortcut = true
             }
-
-
-
-        }
-
-        buildTypes.release.proguard {
-            isEnabled.set(false)
-            optimize.set(true)
-            obfuscate.set(true)
-            joinOutputJars.set(true)
-
         }
     }
+}
 
+tasks.register<Exec>("buildFlatpak") {
+    group = "distribution"
+    description = "Builds the Linux Flatpak bundle into build/flatpak"
+    dependsOn("createDistributable")
+
+    val outputDir = layout.projectDirectory.dir("../build/flatpak").asFile
+    val manifest = rootProject.file("flatpak/org.example.project.VideoImageConverter.json")
+
+    doFirst {
+        outputDir.mkdirs()
+    }
+
+    commandLine(
+        "flatpak-builder",
+        "--force-clean",
+        "--repo=${outputDir.resolve("repo")}",
+        "--state-dir=${outputDir.resolve("builder")}",
+        "--disable-rofiles-fuse",
+        "--default-branch=stable",
+        outputDir.resolve("app").absolutePath,
+        manifest.absolutePath
+    )
+}
+
+tasks.register<Exec>("exportFlatpak") {
+    group = "distribution"
+    description = "Exports the built Flatpak repository as a single .flatpak bundle"
+    dependsOn("buildFlatpak")
+
+    val outputDir = layout.projectDirectory.dir("../build/flatpak").asFile
+    val bundle = outputDir.resolve("VideoImageConverter-${appVersion}-x86_64.flatpak")
+
+    commandLine(
+        "flatpak",
+        "build-bundle",
+        outputDir.resolve("repo").absolutePath,
+        bundle.absolutePath,
+        "org.example.project.VideoImageConverter",
+        "stable"
+    )
 }
