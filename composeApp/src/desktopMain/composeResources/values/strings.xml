@@ -6,12 +6,23 @@
     <string name="Video_format">Формат видео</string>
 
     <string name="folder_to_save">Папка для сохранения</string>
+    <string name="folder_placeholder">Папка не выбрана</string>
+    <string name="choose_folder">Выбрать папку</string>
+    <string name="picker_error">Не удалось выбрать папку</string>
     <string name="process">Процесс</string>
 
     <string name="image_text">Перетащите сюда изображения</string>
     <string name="image_type">PNG, JPG, WEBP</string>
 
     <string name="video_text">Перетащите сюда видео</string>
-    <string name="video_type"> MP4, AVI, MOV, WEBM, GIF</string>
+    <string name="video_type">MP4, AVI, MOV, WEBM, GIF</string>
 
+    <string name="clear">Очистить</string>
+    <string name="convert">Конвертировать</string>
+    <string name="converting">Конвертация…</string>
+    <string name="progress_idle">Перетащите файлы, чтобы начать</string>
+    <string name="status_pending">В очереди</string>
+    <string name="status_converting">Конвертация…</string>
+    <string name="status_success">Готово</string>
+    <string name="status_failed">Ошибка</string>
 </resources>
