@@ -75,7 +75,8 @@ compose.desktop {
             targetFormats(TargetFormat.Exe, TargetFormat.Deb, TargetFormat.Dmg, TargetFormat.Msi)
             packageName = "VideoImageConverter"
             packageVersion = appVersion
-            modules("java.sql")
+            // java.sql — SQLite/JDBC, jdk.security.auth — UnixSystem, используемый dbus-java
+            modules("java.sql", "jdk.security.auth")
 
             windows {
                 packageVersion = appVersion
